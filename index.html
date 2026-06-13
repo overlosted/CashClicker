@@ -1,10 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cash Clicker</title>
-    <!-- Google Fonts & Font Awesome for beautiful icons -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -15,6 +12,7 @@
             --accent: #10b981;
             --accent-hover: #059669;
             --secret-color: #a855f7;
+            --fire-color: #f97316;
             --text: #f8fafc;
             --btn-off: #ef4444; /* Czerwony dla OFF */
             --btn-on: #22c55e;  /* Zielony dla ON */
@@ -201,23 +199,24 @@
         /* Right Panel */
         .tabs {
             display: flex;
-            gap: 10px;
+            gap: 5px;
             margin-bottom: 20px;
         }
 
         .tab-btn {
             flex: 1;
-            padding: 12px;
+            padding: 10px 5px;
             background: #0f172a;
             border: 2px solid #334155;
             color: white;
             border-radius: 12px;
             cursor: pointer;
             font-weight: 600;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 5px;
         }
 
         .tab-btn.active {
@@ -246,6 +245,34 @@
             padding: 20px;
             border-radius: 20px;
             border: 2px solid #334155;
+        }
+
+        .egg-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .egg-select-btn {
+            background: #1e293b;
+            border: 2px solid #334155;
+            color: #94a3b8;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .egg-select-btn.active {
+            border-color: #facc15;
+            color: white;
+            background: #0f172a;
+        }
+
+        .egg-select-btn.active.fire-active {
+            border-color: var(--fire-color);
         }
 
         .egg-sprite {
@@ -381,6 +408,31 @@
             gap: 10px;
         }
 
+        /* Upgrader Styles */
+        .upgrader-zone {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #334155;
+            text-align: center;
+        }
+
+        .upgrade-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .egg-preview {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 16px;
+            border: 2px solid #334155;
+            min-width: 110px;
+        }
+
         #hatch-alert {
             position: fixed;
             top: 20px;
@@ -396,17 +448,13 @@
             gap: 15px;
             font-weight: bold;
         }
-    </style>
-</head>
-<body>
+    </style></head><body>
 
-    <!-- HATCH NOTIFICATION -->
     <div id="hatch-alert">
         <span id="alert-icon">🐱</span>
         <span id="alert-text">You hatched a Cat!</span>
     </div>
 
-    <!-- LOGIN / CROSS-PLAY SCREEN -->
     <div id="auth-screen">
         <h2 style="margin-bottom: 10px; font-size: 28px; color: #34d399;"><i class="fa-solid fa-money-bill-wave"></i> Cash Clicker</h2>
         
@@ -415,7 +463,6 @@
             <button class="auth-tab" id="tab-imp" onclick="switchAuth('import')">Import Device Save</button>
         </div>
 
-        <!-- Mode Normal Login -->
         <div id="normal-auth-inputs">
             <input type="text" id="username" placeholder="Username" maxlength="15">
             <input type="password" id="password" placeholder="Password">
@@ -423,7 +470,6 @@
             <p style="font-size: 11px; color: #64748b; margin-top: 10px;">If the username is new, it will automatically register.</p>
         </div>
 
-        <!-- Mode Import Cross-Save -->
         <div id="import-auth-inputs" style="display: none;">
             <p style="font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Paste your code generated from your other device:</p>
             <textarea id="import-code-area" placeholder="Paste your save code here..."></textarea>
@@ -431,10 +477,8 @@
         </div>
     </div>
 
-    <!-- MAIN GAME SCREEN -->
     <div id="game-screen">
         
-        <!-- LEFT: CLICKING & STATS -->
         <div class="panel">
             <div class="user-info">
                 <div>
@@ -455,14 +499,13 @@
             </div>
         </div>
 
-        <!-- RIGHT: EGGS, UPGRADES & INVENTORY -->
         <div class="panel">
             <div class="tabs">
-                <button class="tab-btn active" id="tab-shop-btn" onclick="switchTab('shop')"><i class="fa-solid fa-basket-shopping"></i> Shop & Egg</button>
+                <button class="tab-btn active" id="tab-shop-btn" onclick="switchTab('shop')"><i class="fa-solid fa-basket-shopping"></i> Shop</button>
                 <button class="tab-btn" id="tab-inv-btn" onclick="switchTab('inv')"><i class="fa-solid fa-paw"></i> Inventory (<span id="inv-count">0</span>/50)</button>
+                <button class="tab-btn" id="tab-upgrade-btn" onclick="switchTab('upgrade')"><i class="fa-solid fa-egg"></i> Egg Upgrader</button>
             </div>
 
-            <!-- TAB: SHOP & EGG -->
             <div id="tab-shop" class="tab-content active">
                 <div class="upgrade-box">
                     <div>
@@ -473,8 +516,13 @@
                 </div>
 
                 <div class="egg-zone">
-                    <h3 style="font-weight: 800;"><i class="fa-solid fa-egg" style="color: #facc15;"></i> Basic Egg</h3>
-                    <div style="color: #94a3b8; font-size: 13px;">Cost: 💵 50</div>
+                    <div class="egg-switcher" id="egg-switcher-panel" style="display: none;">
+                        <button class="egg-select-btn active" id="select-basic-btn" onclick="changeActiveEgg('basic')">Basic Egg</button>
+                        <button class="egg-select-btn" id="select-fire-btn" onclick="changeActiveEgg('fire')">Fire Egg</button>
+                    </div>
+
+                    <h3 id="egg-title" style="font-weight: 800;"><i class="fa-solid fa-egg" style="color: #facc15;"></i> Basic Egg</h3>
+                    <div id="egg-cost-text" style="color: #94a3b8; font-size: 13px;">Cost: 💵 50</div>
                     
                     <div class="egg-sprite" id="main-egg">🥚</div>
 
@@ -486,17 +534,11 @@
                         </div>
                     </div>
 
-                    <div class="drop-rates">
-                        <div style="font-weight: bold; margin-bottom: 5px; color: #e2e8f0; text-align: center;">Egg Contents & Chances:</div>
-                        <div class="rate-line"><span>🐱 Cat (Multiplier: x1.5)</span><span style="color:#94a3b8">35%</span></div>
-                        <div class="rate-line"><span>🐶 Dog (Multiplier: x2.0)</span><span style="color:#94a3b8">35%</span></div>
-                        <div class="rate-line"><span>🐰 Bunny (Multiplier: x3.0)</span><span style="color:#94a3b8">29.99%</span></div>
-                        <div class="rate-line" style="color: var(--secret-color); font-weight: bold;"><span>🌌 Void Cat (SECRET - x5.0)</span><span>1/10K (0.01%)</span></div>
-                    </div>
+                    <div class="drop-rates" id="rates-container">
+                        </div>
                 </div>
             </div>
 
-            <!-- TAB: INVENTORY -->
             <div id="tab-inv" class="tab-content">
                 <div class="inv-header">
                     <div>Equipped: <span id="equip-count" style="color: #22c55e; font-weight: bold;">0</span> / 3</div>
@@ -514,6 +556,27 @@
                 </div>
             </div>
 
+            <div id="tab-upgrade" class="tab-content">
+                <div class="upgrader-zone">
+                    <div class="upgrade-flow">
+                        <div class="egg-preview">
+                            <div style="font-size: 40px;">🥚</div>
+                            <div style="font-size: 12px; font-weight: bold; margin-top: 5px;">Basic Egg</div>
+                        </div>
+                        <div style="font-size: 24px; color: #475569;"><i class="fa-solid fa-circle-arrow-right"></i></div>
+                        <div class="egg-preview" style="border-color: var(--fire-color);">
+                            <div style="font-size: 40px;">🔥</div>
+                            <div style="font-size: 12px; font-weight: bold; margin-top: 5px; color: var(--fire-color);">Fire Egg</div>
+                        </div>
+                    </div>
+
+                    <div id="upgrade-action-box">
+                        <p style="margin-bottom: 15px; font-size: 14px;">Price requirement: <span style="color: #34d399; font-weight: bold;">💵 1,000</span></p>
+                        <button class="btn-main" style="background: var(--fire-color);" id="btn-upgrade-egg" onclick="buyFireEggUpgrade()">Unlock Fire Egg</button>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -527,15 +590,34 @@
             hasAutoClicker: false,
             autoClickerOn: false,
             pets: [], 
-            autoDelete: false
+            autoDelete: false,
+            hasFireEgg: false,   // Czy gracz wykupił ulepszenie
+            activeEgg: "basic"   // "basic" lub "fire"
         };
 
-        const PET_TEMPLATES = [
-            { name: "Cat", icon: "🐱", multiplier: 1.5, isSecret: false, chance: 0.35 },
-            { name: "Dog", icon: "🐶", multiplier: 2.0, isSecret: false, chance: 0.35 },
-            { name: "Bunny", icon: "🐰", multiplier: 3.0, isSecret: false, chance: 0.299 },
-            { name: "Void Cat", icon: "🌌", multiplier: 5.0, isSecret: true, chance: 0.01 }
-        ];
+        const EGG_CONFIGS = {
+            basic: {
+                title: '<i class="fa-solid fa-egg" style="color: #facc15;"></i> Basic Egg',
+                cost: 50,
+                sprite: "🥚",
+                templates: [
+                    { name: "Cat", icon: "🐱", multiplier: 1.5, isSecret: false, chance: 0.35 },
+                    { name: "Dog", icon: "🐶", multiplier: 2.0, isSecret: false, chance: 0.35 },
+                    { name: "Bunny", icon: "🐰", multiplier: 3.0, isSecret: false, chance: 0.299 },
+                    { name: "Void Cat", icon: "🌌", multiplier: 5.0, isSecret: true, chance: 0.01 }
+                ]
+            },
+            fire: {
+                title: '<i class="fa-solid fa-fire" style="color: var(--fire-color);"></i> Fire Egg',
+                cost: 250, // Wyższy koszt zakupu pojedynczego jaja z racji lepszych mnożników
+                sprite: "🔥",
+                templates: [
+                    { name: "Bomb Cat", icon: "💣", multiplier: 3.5, isSecret: false, chance: 0.4995 },
+                    { name: "Fire Dog", icon: "🔥", multiplier: 4, isSecret: false, chance: 0.4995 },
+                    { name: "Phoenix", icon: "🐦‍🔥", multiplier: 6, isSecret: true, chance: 0.01 } // Szansa identyczna jak Void Cat
+                ]
+            }
+        };
 
         let autoClickInterval = null, autoHatchInterval = null, selectedPetId = null, isAutoHatching = false;
 
@@ -570,19 +652,29 @@
                 player = allUsers[cleanNick].saveData;
             } else {
                 // Auto-Register
-                player = { username: userInp, cash: 0, hasAutoClicker: false, autoClickerOn: false, pets: [], autoDelete: false };
+                player = { 
+                    username: userInp, 
+                    cash: 0, 
+                    hasAutoClicker: false, 
+                    autoClickerOn: false, 
+                    pets: [], 
+                    autoDelete: false,
+                    hasFireEgg: false,
+                    activeEgg: "basic"
+                };
                 allUsers[cleanNick] = { password: passInp, saveData: player };
                 localStorage.setItem('cc_local_db', JSON.stringify(allUsers));
             }
 
             currentUser = cleanNick;
             if(!player.pets) player.pets = [];
+            if(player.hasFireEgg === undefined) player.hasFireEgg = false;
+            if(player.activeEgg === undefined) player.activeEgg = "basic";
             initGame();
         }
 
-        // --- SYSTEM CROSS-PLAY CODES (DLA GITHUB PAGES / TELEFONU) ---
+        // --- SYSTEM CROSS-PLAY CODES ---
         function exportSaveCode() {
-            // Kodowanie danych gracza do Base64, żeby łatwo przesłać na telefon
             let stringData = JSON.stringify({
                 pData: player,
                 pass: JSON.parse(localStorage.getItem('cc_local_db'))[currentUser].password
@@ -590,9 +682,8 @@
             let encodedCode = btoa(unescape(encodeURIComponent(stringData)));
             
             navigator.clipboard.writeText(encodedCode).then(() => {
-                alert("Your Save Code has been copied to clipboard! Send it to your mobile/PC device and import it.");
+                alert("Your Save Code has been copied to clipboard!");
             }).catch(() => {
-                // Fallback dla niektórych telefonów
                 alert("Save Code:\n\n" + encodedCode);
             });
         }
@@ -609,7 +700,6 @@
                     let allUsers = JSON.parse(localStorage.getItem('cc_local_db') || "{}");
                     let cleanNick = parsed.pData.username.toLowerCase();
                     
-                    // Zapisujemy w pamięci nowego urządzenia
                     allUsers[cleanNick] = { password: parsed.pass, saveData: parsed.pData };
                     localStorage.setItem('cc_local_db', JSON.stringify(allUsers));
                     
@@ -640,8 +730,10 @@
             document.getElementById('game-screen').style.display = 'grid';
             document.getElementById('display-username').innerText = player.username;
             
+            renderEggRates();
             updateUI();
             updateInventoryUI();
+            updateUpgraderUI();
             
             autoClickInterval = setInterval(() => {
                 if(player.hasAutoClicker && player.autoClickerOn) clickCash();
@@ -660,11 +752,83 @@
             saveData();
         }
 
+        function renderEggRates() {
+            const container = document.getElementById('rates-container');
+            const currentEgg = EGG_CONFIGS[player.activeEgg];
+            
+            let html = `<div style="font-weight: bold; margin-bottom: 5px; color: #e2e8f0; text-align: center;">Egg Contents & Chances:</div>`;
+            
+            currentEgg.templates.forEach(pet => {
+                if(pet.isSecret) {
+                    html += `<div class="rate-line" style="color: var(--secret-color); font-weight: bold;">
+                                <span>${pet.icon} ${pet.name} (SECRET - x${pet.multiplier})</span>
+                                <span>1/10K (0.01%)</span>
+                             </div>`;
+                } else {
+                    let pct = (pet.chance * 100).toFixed(pet.chance < 0.01 ? 2 : 1);
+                    html += `<div class="rate-line">
+                                <span>${pet.icon} ${pet.name} (Multiplier: x${pet.multiplier})</span>
+                                <span style="color:#94a3b8">${pct}%</span>
+                             </div>`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function changeActiveEgg(eggType) {
+            if(eggType === 'fire' && !player.hasFireEgg) return;
+            
+            player.activeEgg = eggType;
+            
+            // Wyłączanie auto-hatchu przy zmianie typu jajka
+            if(isAutoHatching) toggleAutoHatch(false);
+
+            const config = EGG_CONFIGS[eggType];
+            document.getElementById('egg-title').innerHTML = config.title;
+            document.getElementById('egg-cost-text').innerText = `Cost: 💵 ${config.cost}`;
+            document.getElementById('main-egg').innerText = config.sprite;
+            
+            document.getElementById('select-basic-btn').classList.toggle('active', eggType === 'basic');
+            document.getElementById('select-fire-btn').classList.toggle('active', eggType === 'fire');
+            document.getElementById('select-fire-btn').classList.toggle('fire-active', eggType === 'fire');
+
+            renderEggRates();
+            saveData();
+        }
+
+        function buyFireEggUpgrade() {
+            if(player.hasFireEgg) return;
+            
+            if(player.cash >= 1000) {
+                player.cash -= 1000;
+                player.hasFireEgg = true;
+                player.activeEgg = "fire"; // Automatycznie przełącza na nowe jajko
+                
+                changeActiveEgg("fire");
+                updateUI();
+                updateUpgraderUI();
+                saveData();
+                alert("Successfully upgraded! You unlocked the Fire Egg!");
+            } else {
+                alert("Not enough cash! You need 1K.");
+            }
+        }
+
+        function updateUpgraderUI() {
+            const box = document.getElementById('upgrade-action-box');
+            if(player.hasFireEgg) {
+                box.innerHTML = `<p style="color: #22c55e; font-weight: bold; font-size: 15px;"><i class="fa-solid fa-circle-check"></i> Already Unlocked!</p>
+                                 <p style="font-size: 11px; color: #64748b; margin-top: 5px;">You can swap your egg inside the Shop tab.</p>`;
+            }
+        }
+
         function updateUI() {
             document.getElementById('cash-amount').innerText = Math.floor(player.cash);
             document.getElementById('mult-amount').innerText = 'x' + getClickMultiplier();
             document.getElementById('inv-count').innerText = player.pets.length;
             
+            document.getElementById('egg-switcher-panel').style.display = player.hasFireEgg ? 'flex' : 'none';
+
             const acBtn = document.getElementById('ac-btn');
             const acText = document.getElementById('ac-status-text');
             if(!player.hasAutoClicker) {
@@ -701,16 +865,24 @@
 
         function pickPet() {
             let rand = Math.random(), cumulative = 0;
-            for (let pet of PET_TEMPLATES) {
+            const currentTemplates = EGG_CONFIGS[player.activeEgg].templates;
+
+            for (let pet of currentTemplates) {
                 cumulative += pet.chance;
                 if (rand <= cumulative) return { ...pet, id: Date.now() + Math.random(), equipped: false };
             }
-            return { ...PET_TEMPLATES[0], id: Date.now() + Math.random(), equipped: false };
+            return { ...currentTemplates[0], id: Date.now() + Math.random(), equipped: false };
         }
 
         function hatchEgg() {
-            if(player.cash < 50) { if(!isAutoHatching) alert("Not enough cash!"); toggleAutoHatch(false); return; }
-            player.cash -= 50;
+            const config = EGG_CONFIGS[player.activeEgg];
+            
+            if(player.cash < config.cost) { 
+                if(!isAutoHatching) alert("Not enough cash!"); 
+                toggleAutoHatch(false); 
+                return; 
+            }
+            player.cash -= config.cost;
             
             const egg = document.getElementById('main-egg');
             egg.classList.add('egg-hatch-anim'); setTimeout(() => egg.classList.remove('egg-hatch-anim'), 500);
@@ -719,13 +891,15 @@
             if(player.autoDelete && !pet.isSecret) { pet = null; }
 
             if(pet) {
-                if(player.pets.length >= 50) { if(!isAutoHatching) alert("Inventory Full!"); toggleAutoHatch(false); }
-                else {
+                if(player.pets.length >= 50) { 
+                    if(!isAutoHatching) alert("Inventory Full!"); 
+                    toggleAutoHatch(false); 
+                } else {
                     player.pets.push(pet);
                     const alertBox = document.getElementById('hatch-alert');
                     document.getElementById('alert-icon').innerText = pet.icon;
                     document.getElementById('alert-text').innerText = `You hatched a ${pet.name}! ${pet.isSecret ? '(SECRET!)' : ''}`;
-                    alertBox.style.borderColor = pet.isSecret ? "var(--secret-color)" : "#eab308";
+                    alertBox.style.borderColor = pet.isSecret ? "var(--secret-color)" : (player.activeEgg === 'fire' ? 'var(--fire-color)' : '#eab308');
                     alertBox.style.display = 'flex'; setTimeout(() => { alertBox.style.display = 'none'; }, 1200);
                 }
             }
