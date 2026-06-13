@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cash Clicker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -609,17 +609,21 @@
             },
             fire: {
                 title: '<i class="fa-solid fa-fire" style="color: var(--fire-color);"></i> Fire Egg',
-                cost: 250, // Wyższy koszt zakupu pojedynczego jaja z racji lepszych mnożników
+                cost: 250, 
                 sprite: "🔥",
                 templates: [
                     { name: "Bomb Cat", icon: "💣", multiplier: 3.5, isSecret: false, chance: 0.4995 },
                     { name: "Fire Dog", icon: "🔥", multiplier: 4, isSecret: false, chance: 0.4995 },
-                    { name: "Phoenix", icon: "🐦‍🔥", multiplier: 6, isSecret: true, chance: 0.01 } // Szansa identyczna jak Void Cat
+                    { name: "Phoenix", icon: "🐦‍🔥", multiplier: 6, isSecret: true, chance: 0.01 }
                 ]
             }
         };
 
         let autoClickInterval = null, autoHatchInterval = null, selectedPetId = null, isAutoHatching = false;
+
+        // --- ZMIENNE COOLDOWNÓW (ANTY-AUTO CLICKER) ---
+        let lastHatchTime = 0;
+        let lastClickTime = 0;
 
         function switchAuth(mode) {
             currentAuthMode = mode;
@@ -630,7 +634,6 @@
             document.getElementById('import-auth-inputs').style.display = mode === 'import' ? 'block' : 'none';
         }
 
-        // --- SYSTEM KONT LOKALNYCH Z BLOKADĄ NAZW ---
         function handleAuth() {
             const userInp = document.getElementById('username').value.trim();
             const passInp = document.getElementById('password').value.trim();
@@ -644,14 +647,12 @@
             let cleanNick = userInp.toLowerCase();
 
             if(allUsers[cleanNick]) {
-                // Login
                 if(allUsers[cleanNick].password !== passInp) {
                     alert("Wrong password for this account!");
                     return;
                 }
                 player = allUsers[cleanNick].saveData;
             } else {
-                // Auto-Register
                 player = { 
                     username: userInp, 
                     cash: 0, 
@@ -673,7 +674,6 @@
             initGame();
         }
 
-        // --- SYSTEM CROSS-PLAY CODES ---
         function exportSaveCode() {
             let stringData = JSON.stringify({
                 pData: player,
@@ -736,7 +736,9 @@
             updateUpgraderUI();
             
             autoClickInterval = setInterval(() => {
-                if(player.hasAutoClicker && player.autoClickerOn) clickCash();
+                if(player.hasAutoClicker && player.autoClickerOn) {
+                    executeCashClick();
+                }
             }, 600);
         }
 
@@ -746,10 +748,20 @@
             return parseFloat(mult.toFixed(1));
         }
 
-        function clickCash() {
+        function executeCashClick() {
             player.cash = parseFloat((player.cash + (1 * getClickMultiplier())).toFixed(1));
             document.getElementById('cash-amount').innerText = Math.floor(player.cash);
             saveData();
+        }
+
+        // Zmiana limitu klikania z 200ms na 100ms (0.1s)
+        function clickCash() {
+            const now = Date.now();
+            if (now - lastClickTime < 100) {
+                return; 
+            }
+            lastClickTime = now;
+            executeCashClick();
         }
 
         function renderEggRates() {
@@ -780,7 +792,6 @@
             
             player.activeEgg = eggType;
             
-            // Wyłączanie auto-hatchu przy zmianie typu jajka
             if(isAutoHatching) toggleAutoHatch(false);
 
             const config = EGG_CONFIGS[eggType];
@@ -802,7 +813,7 @@
             if(player.cash >= 1000) {
                 player.cash -= 1000;
                 player.hasFireEgg = true;
-                player.activeEgg = "fire"; // Automatycznie przełącza na nowe jajko
+                player.activeEgg = "fire";
                 
                 changeActiveEgg("fire");
                 updateUI();
@@ -858,104 +869,184 @@
         function buyOrToggleAutoClicker() {
             if(!player.hasAutoClicker) {
                 if(player.cash >= 500) {
-                    player.cash -= 500; player.hasAutoClicker = true; player.autoClickerOn = true; updateUI(); saveData();
-                } else { alert("Not enough cash!"); }
-            } else { player.autoClickerOn = !player.autoClickerOn; updateUI(); saveData(); }
-        }
-
-        function pickPet() {
-            let rand = Math.random(), cumulative = 0;
-            const currentTemplates = EGG_CONFIGS[player.activeEgg].templates;
-
-            for (let pet of currentTemplates) {
-                cumulative += pet.chance;
-                if (rand <= cumulative) return { ...pet, id: Date.now() + Math.random(), equipped: false };
-            }
-            return { ...currentTemplates[0], id: Date.now() + Math.random(), equipped: false };
-        }
-
-        function hatchEgg() {
-            const config = EGG_CONFIGS[player.activeEgg];
-            
-            if(player.cash < config.cost) { 
-                if(!isAutoHatching) alert("Not enough cash!"); 
-                toggleAutoHatch(false); 
-                return; 
-            }
-            player.cash -= config.cost;
-            
-            const egg = document.getElementById('main-egg');
-            egg.classList.add('egg-hatch-anim'); setTimeout(() => egg.classList.remove('egg-hatch-anim'), 500);
-
-            let pet = pickPet();
-            if(player.autoDelete && !pet.isSecret) { pet = null; }
-
-            if(pet) {
-                if(player.pets.length >= 50) { 
-                    if(!isAutoHatching) alert("Inventory Full!"); 
-                    toggleAutoHatch(false); 
+                    player.cash -= 500;
+                    player.hasAutoClicker = true;
+                    player.autoClickerOn = true;
+                    updateUI();
+                    saveData();
                 } else {
-                    player.pets.push(pet);
-                    const alertBox = document.getElementById('hatch-alert');
-                    document.getElementById('alert-icon').innerText = pet.icon;
-                    document.getElementById('alert-text').innerText = `You hatched a ${pet.name}! ${pet.isSecret ? '(SECRET!)' : ''}`;
-                    alertBox.style.borderColor = pet.isSecret ? "var(--secret-color)" : (player.activeEgg === 'fire' ? 'var(--fire-color)' : '#eab308');
-                    alertBox.style.display = 'flex'; setTimeout(() => { alertBox.style.display = 'none'; }, 1200);
+                    alert("Not enough cash!");
+                }
+            } else {
+                player.autoClickerOn = !player.autoClickerOn;
+                updateUI();
+                saveData();
+            }
+        }
+
+        function toggleAutoDelete() {
+            player.autoDelete = !player.autoDelete;
+            updateUI();
+            saveData();
+        }
+
+        function toggleAutoHatch(forcedState) {
+            if(forcedState !== undefined) isAutoHatching = forcedState;
+            else isAutoHatching = !isAutoHatching;
+
+            updateUI();
+
+            if(isAutoHatching) {
+                autoHatchInterval = setInterval(() => {
+                    hatchEgg(true);
+                }, 1100);
+            } else {
+                clearInterval(autoHatchInterval);
+            }
+        }
+
+        function hatchEgg(isAuto = false) {
+            const currentEgg = EGG_CONFIGS[player.activeEgg];
+            
+            if(!isAuto) {
+                const now = Date.now();
+                if(now - lastHatchTime < 1000) return;
+                lastHatchTime = now;
+            }
+
+            if(player.cash < currentEgg.cost) {
+                if(isAuto) toggleAutoHatch(false);
+                alert("Not enough cash to hatch!");
+                return;
+            }
+
+            if(player.pets.length >= 50 && !player.autoDelete) {
+                if(isAuto) toggleAutoHatch(false);
+                alert("Inventory full! Maximum 50 pets.");
+                return;
+            }
+
+            player.cash -= currentEgg.cost;
+            document.getElementById('cash-amount').innerText = Math.floor(player.cash);
+
+            const eggEl = document.getElementById('main-egg');
+            eggEl.classList.remove('egg-bounce');
+            eggEl.classList.add('egg-hatch-anim');
+            setTimeout(() => eggEl.classList.remove('egg-hatch-anim'), 500);
+
+            let rand = Math.random();
+            let cumulative = 0;
+            let hatchedPet = currentEgg.templates[0];
+
+            for(let t of currentEgg.templates) {
+                cumulative += t.chance;
+                if(rand <= cumulative) {
+                    hatchedPet = t;
+                    break;
                 }
             }
-            player.pets.sort((a, b) => b.multiplier - a.multiplier);
-            updateUI(); updateInventoryUI(); saveData();
-        }
 
-        function toggleAutoHatch(forceState = null) {
-            if(forceState === false || isAutoHatching) {
-                isAutoHatching = false; clearInterval(autoHatchInterval);
-                document.getElementById('main-egg').classList.remove('egg-bounce');
-            } else {
-                isAutoHatching = true; document.getElementById('main-egg').classList.add('egg-bounce');
-                hatchEgg(); autoHatchInterval = setInterval(hatchEgg, 1600);
+            if(player.autoDelete && !hatchedPet.isSecret) {
+                saveData();
+                return;
             }
+
+            let newPet = {
+                id: Date.now() + "_" + Math.floor(Math.random()*1000),
+                name: hatchedPet.name,
+                icon: hatchedPet.icon,
+                multiplier: hatchedPet.multiplier,
+                isSecret: hatchedPet.isSecret,
+                equipped: false
+            };
+
+            player.pets.push(newPet);
+            
+            // Sortowanie automatyczne
+            player.pets.sort((a,b) => b.multiplier - a.multiplier);
+
+            showAlert(newPet.icon, `You hatched a ${newPet.name}!`);
             updateUI();
+            updateInventoryUI();
+            saveData();
         }
 
-        function toggleAutoDelete() { player.autoDelete = !player.autoDelete; updateUI(); saveData(); }
+        function showAlert(icon, text) {
+            const alertBox = document.getElementById('hatch-alert');
+            document.getElementById('alert-icon').innerText = icon;
+            document.getElementById('alert-text').innerText = text;
+            alertBox.style.display = 'flex';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 2000);
+        }
 
         function updateInventoryUI() {
-            const container = document.getElementById('pet-grid-container'); container.innerHTML = "";
-            let eq = 0;
+            const container = document.getElementById('pet-grid-container');
+            container.innerHTML = "";
+
+            let equipCount = 0;
             player.pets.forEach(pet => {
-                if(pet.equipped) eq++;
+                if(pet.equipped) equipCount++;
+
                 let card = document.createElement('div');
                 card.className = `pet-card ${pet.equipped ? 'equipped' : ''} ${pet.isSecret ? 'secret' : ''}`;
-                card.onclick = () => {
-                    selectedPetId = pet.id;
-                    document.getElementById('pet-actions-bar').style.display = 'flex';
-                    document.getElementById('selected-pet-name').innerText = pet.name;
-                    document.getElementById('equip-btn').innerText = pet.equipped ? "Unequip" : "Equip";
-                };
-                card.innerHTML = `${pet.isSecret ? '<span class="secret-tag">SECRET</span>' : ''}<div class="pet-icon">${pet.icon}</div><div class="pet-name">${pet.name}</div><div class="pet-mult">x${pet.multiplier}</div>`;
+                card.onclick = () => selectPet(pet.id);
+
+                if(pet.isSecret) {
+                    card.innerHTML += `<span class="secret-tag">SECRET</span>`;
+                }
+
+                card.innerHTML += `
+                    <div class="pet-icon">${pet.icon}</div>
+                    <div class="pet-name">${pet.name}</div>
+                    <div class="pet-mult">x${pet.multiplier}</div>
+                `;
                 container.appendChild(card);
             });
-            document.getElementById('equip-count').innerText = eq;
-            document.getElementById('inv-count').innerText = player.pets.length;
+
+            document.getElementById('equip-count').innerText = equipCount;
+            if(!selectedPetId) document.getElementById('pet-actions-bar').style.display = 'none';
+        }
+
+        function selectPet(id) {
+            selectedPetId = id;
+            let pet = player.pets.find(p => p.id === id);
+            if(!pet) return;
+
+            document.getElementById('pet-actions-bar').style.display = 'flex';
+            document.getElementById('selected-pet-name').innerText = pet.name + ` (x${pet.multiplier})`;
+            document.getElementById('equip-btn').innerText = pet.equipped ? "Unequip" : "Equip";
         }
 
         function equipSelected() {
+            if(!selectedPetId) return;
             let pet = player.pets.find(p => p.id === selectedPetId);
             if(!pet) return;
-            if(pet.equipped) pet.equipped = false;
-            else {
-                if(player.pets.filter(p => p.equipped).length >= 3) { alert("Max 3 pets!"); return; }
+
+            if(!pet.equipped) {
+                let equippedCount = player.pets.filter(p => p.equipped).length;
+                if(equippedCount >= 3) {
+                    alert("You can only equip up to 3 pets at the same time!");
+                    return;
+                }
                 pet.equipped = true;
+            } else {
+                pet.equipped = false;
             }
-            document.getElementById('pet-actions-bar').style.display = 'none';
-            updateUI(); updateInventoryUI(); saveData();
+
+            updateUI();
+            updateInventoryUI();
+            selectPet(selectedPetId);
+            saveData();
         }
 
         function deleteSelected() {
+            if(!selectedPetId) return;
             player.pets = player.pets.filter(p => p.id !== selectedPetId);
-            document.getElementById('pet-actions-bar').style.display = 'none';
-            updateUI(); updateInventoryUI(); saveData();
+            selectedPetId = null;
+            
+            updateUI();
+            updateInventoryUI();
+            saveData();
         }
     </script>
 </body>
