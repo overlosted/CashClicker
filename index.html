@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Clicker</title>
+    <!-- Google Fonts & Font Awesome for beautiful icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --secret-color: #a855f7;
+            --text: #f8fafc;
+            --btn-off: #ef4444; /* Czerwony dla OFF */
+            --btn-on: #22c55e;  /* Zielony dla ON */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Auth Screen */
+        #auth-screen {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            border: 2px solid #334155;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .auth-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            font-size: 12px;
+            resize: none;
+            height: 70px;
+            font-family: monospace;
+        }
+
+        button.btn-main {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button.btn-main:hover { background: var(--accent-hover); }
+        button.btn-main:active { transform: scale(0.98); }
+
+        /* Game Screen */
+        #game-screen {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            #game-screen { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 25px;
+            border: 2px solid #334155;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Left Panel - Clicking & Stats */
+        .click-section {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 40px 0;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .cloud-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-cloud {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-cloud:hover { background: #475569; }
+
+        .cash-display {
+            font-size: 42px;
+            font-weight: 800;
+            color: #34d399;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 4px 10px rgba(52, 211, 153, 0.2);
+        }
+
+        .click-btn {
+            font-size: 90px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+        }
+
+        .click-btn:active {
+            transform: scale(0.85);
+        }
+
+        /* Right Panel */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .upgrade-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        /* Egg System */
+        .egg-zone {
+            text-align: center;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #334155;
+        }
+
+        .egg-sprite {
+            font-size: 80px;
+            margin: 20px 0;
+            display: inline-block;
+            transition: transform 0.1s;
+        }
+
+        .egg-bounce {
+            animation: bounce 0.4s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        .egg-hatch-anim {
+            animation: hatchEffect 0.5s ease-out;
+        }
+
+        @keyframes hatchEffect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(15deg); }
+            100% { transform: scale(1); }
+        }
+
+        .hatch-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .hatch-row-double {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-hatch {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .btn-single { background: #eab308; }
+        .btn-single:hover { background: #ca8a04; }
+        
+        .btn-toggle-red { background: var(--btn-off); }
+        .btn-toggle-red.active { background: var(--btn-on); box-shadow: 0 0 10px var(--btn-on); }
+
+        .drop-rates {
+            margin-top: 15px;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .rate-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+        }
+
+        /* Inventory */
+        .inv-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .pet-card {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .pet-card.equipped {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        .pet-card.secret {
+            border-color: var(--secret-color);
+        }
+
+        .pet-icon { font-size: 32px; margin-bottom: 5px; }
+        .pet-name { font-size: 11px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+        .pet-mult { font-size: 10px; color: #10b981; font-weight: bold; }
+        
+        .secret-tag {
+            font-size: 8px;
+            background: var(--secret-color);
+            color: white;
+            padding: 1px 4px;
+            border-radius: 4px;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-weight: bold;
+        }
+
+        .pet-actions {
+            display: none;
+            margin-top: 15px;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            gap: 10px;
+        }
+
+        #hatch-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            border: 3px solid #eab308;
+            padding: 15px 30px;
+            border-radius: 50px;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HATCH NOTIFICATION -->
+    <div id="hatch-alert">
+        <span id="alert-icon">🐱</span>
+        <span id="alert-text">You hatched a Cat!</span>
+    </div>
+
+    <!-- LOGIN / CROSS-PLAY SCREEN -->
+    <div id="auth-screen">
+        <h2 style="margin-bottom: 10px; font-size: 28px; color: #34d399;"><i class="fa-solid fa-money-bill-wave"></i> Cash Clicker</h2>
+        
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-log" onclick="switchAuth('login')">Play / Login</button>
+            <button class="auth-tab" id="tab-imp" onclick="switchAuth('import')">Import Device Save</button>
+        </div>
+
+        <!-- Mode Normal Login -->
+        <div id="normal-auth-inputs">
+            <input type="text" id="username" placeholder="Username (e.g. sixseven)" maxlength="15">
+            <input type="password" id="password" placeholder="Password">
+            <button class="btn-main" id="auth-btn" onclick="handleAuth()">Play Now</button>
+            <p style="font-size: 11px; color: #64748b; margin-top: 10px;">If the username is new, it will automatically register.</p>
+        </div>
+
+        <!-- Mode Import Cross-Save -->
+        <div id="import-auth-inputs" style="display: none;">
+            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 5px;">Paste your code generated from your other device:</p>
+            <textarea id="import-code-area" placeholder="Paste your save code here..."></textarea>
+            <button class="btn-main" style="background: #3b82f6;" onclick="handleImportCode()">Load Save onto this Device</button>
+        </div>
+    </div>
+
+    <!-- MAIN GAME SCREEN -->
+    <div id="game-screen">
+        
+        <!-- LEFT: CLICKING & STATS -->
+        <div class="panel">
+            <div class="user-info">
+                <div>
+                    <i class="fa-solid fa-user"></i> <span id="display-username">Player</span>
+                </div>
+                <div class="cloud-buttons">
+                    <button class="btn-cloud" style="background: #a855f7;" onclick="exportSaveCode()"><i class="fa-solid fa-file-export"></i> Export Save</button>
+                    <button class="btn-cloud" style="background: #ef4444;" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="click-section">
+                <div class="cash-display">
+                    💵 <span id="cash-amount">0</span>
+                </div>
+                <button class="click-btn" onclick="clickCash()">💵</button>
+                <p style="margin-top: 20px; color: #64748b; font-size: 14px;">Multiplier: <span id="mult-amount" style="color: #10b981; font-weight: bold;">x1</span></p>
+            </div>
+        </div>
+
+        <!-- RIGHT: EGGS, UPGRADES & INVENTORY -->
+        <div class="panel">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-shop-btn" onclick="switchTab('shop')"><i class="fa-solid fa-basket-shopping"></i> Shop & Egg</button>
+                <button class="tab-btn" id="tab-inv-btn" onclick="switchTab('inv')"><i class="fa-solid fa-paw"></i> Inventory (<span id="inv-count">0</span>/50)</button>
+            </div>
+
+            <!-- TAB: SHOP & EGG -->
+            <div id="tab-shop" class="tab-content active">
+                <div class="upgrade-box">
+                    <div>
+                        <div style="font-weight: bold;"><i class="fa-solid fa-robot" style="color: #3b82f6;"></i> Auto Clicker</div>
+                        <div id="ac-status-text" style="font-size: 12px; color: #94a3b8;">Cost: 💵 500</div>
+                    </div>
+                    <button id="ac-btn" class="btn-main" style="width: auto; padding: 8px 20px;" onclick="buyOrToggleAutoClicker()">Buy</button>
+                </div>
+
+                <div class="egg-zone">
+                    <h3 style="font-weight: 800;"><i class="fa-solid fa-egg" style="color: #facc15;"></i> Basic Egg</h3>
+                    <div style="color: #94a3b8; font-size: 13px;">Cost: 💵 50</div>
+                    
+                    <div class="egg-sprite" id="main-egg">🥚</div>
+
+                    <div class="hatch-buttons">
+                        <button class="btn-hatch btn-single" onclick="hatchEgg()">Single Hatch</button>
+                        <div class="hatch-row-double">
+                            <button class="btn-hatch btn-toggle-red" id="auto-hatch-btn" onclick="toggleAutoHatch()">Auto: OFF</button>
+                            <button class="btn-hatch btn-toggle-red" id="auto-delete-btn" onclick="toggleAutoDelete()">Auto Delete NON-SECRETS: OFF</button>
+                        </div>
+                    </div>
+
+                    <div class="drop-rates">
+                        <div style="font-weight: bold; margin-bottom: 5px; color: #e2e8f0; text-align: center;">Egg Contents & Chances:</div>
+                        <div class="rate-line"><span>🐱 Cat (Multiplier: x1.5)</span><span style="color:#94a3b8">35%</span></div>
+                        <div class="rate-line"><span>🐶 Dog (Multiplier: x2.0)</span><span style="color:#94a3b8">35%</span></div>
+                        <div class="rate-line"><span>🐰 Bunny (Multiplier: x3.0)</span><span style="color:#94a3b8">29.99%</span></div>
+                        <div class="rate-line" style="color: var(--secret-color); font-weight: bold;"><span>🌌 Void Cat (SECRET - x5.0)</span><span>1/10K (0.01%)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: INVENTORY -->
+            <div id="tab-inv" class="tab-content">
+                <div class="inv-header">
+                    <div>Equipped: <span id="equip-count" style="color: #22c55e; font-weight: bold;">0</span> / 3</div>
+                    <div style="color: #a855f7; font-weight: bold;">Sort: Highest Multiplier</div>
+                </div>
+
+                <div class="pet-grid" id="pet-grid-container"></div>
+
+                <div class="pet-actions" id="pet-actions-bar">
+                    <div style="flex-grow: 1; align-self: center;">
+                        Selected: <span id="selected-pet-name" style="font-weight: bold;">None</span>
+                    </div>
+                    <button class="btn-main" id="equip-btn" style="width: auto; background: #22c55e; padding: 6px 15px;" onclick="equipSelected()">Equip</button>
+                    <button class="btn-main" style="width: auto; background: #ef4444; padding: 6px 15px;" onclick="deleteSelected()">Delete</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentAuthMode = 'login';
+        let currentUser = null;
+        
+        let player = {
+            username: "",
+            cash: 0,
+            hasAutoClicker: false,
+            autoClickerOn: false,
+            pets: [], 
+            autoDelete: false
+        };
+
+        const PET_TEMPLATES = [
+            { name: "Cat", icon: "🐱", multiplier: 1.5, isSecret: false, chance: 0.35 },
+            { name: "Dog", icon: "🐶", multiplier: 2.0, isSecret: false, chance: 0.35 },
+            { name: "Bunny", icon: "🐰", multiplier: 3.0, isSecret: false, chance: 0.299 },
+            { name: "Void Cat", icon: "🌌", multiplier: 5.0, isSecret: true, chance: 0.01 }
+        ];
+
+        let autoClickInterval = null, autoHatchInterval = null, selectedPetId = null, isAutoHatching = false;
+
+        function switchAuth(mode) {
+            currentAuthMode = mode;
+            document.getElementById('tab-log').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-imp').classList.toggle('active', mode === 'import');
+            
+            document.getElementById('normal-auth-inputs').style.display = mode === 'login' ? 'block' : 'none';
+            document.getElementById('import-auth-inputs').style.display = mode === 'import' ? 'block' : 'none';
+        }
+
+        // --- SYSTEM KONT LOKALNYCH Z BLOKADĄ NAZW ---
+        function handleAuth() {
+            const userInp = document.getElementById('username').value.trim();
+            const passInp = document.getElementById('password').value.trim();
+
+            if(userInp.length < 3 || passInp.length < 3) {
+                alert("Username and password must be at least 3 characters!");
+                return;
+            }
+
+            let allUsers = JSON.parse(localStorage.getItem('cc_local_db') || "{}");
+            let cleanNick = userInp.toLowerCase();
+
+            if(allUsers[cleanNick]) {
+                // Login
+                if(allUsers[cleanNick].password !== passInp) {
+                    alert("Wrong password for this account!");
+                    return;
+                }
+                player = allUsers[cleanNick].saveData;
+            } else {
+                // Auto-Register
+                player = { username: userInp, cash: 0, hasAutoClicker: false, autoClickerOn: false, pets: [], autoDelete: false };
+                allUsers[cleanNick] = { password: passInp, saveData: player };
+                localStorage.setItem('cc_local_db', JSON.stringify(allUsers));
+            }
+
+            currentUser = cleanNick;
+            if(!player.pets) player.pets = [];
+            initGame();
+        }
+
+        // --- SYSTEM CROSS-PLAY CODES (DLA GITHUB PAGES / TELEFONU) ---
+        function exportSaveCode() {
+            // Kodowanie danych gracza do Base64, żeby łatwo przesłać na telefon
+            let stringData = JSON.stringify({
+                pData: player,
+                pass: JSON.parse(localStorage.getItem('cc_local_db'))[currentUser].password
+            });
+            let encodedCode = btoa(unescape(encodeURIComponent(stringData)));
+            
+            navigator.clipboard.writeText(encodedCode).then(() => {
+                alert("Your Save Code has been copied to clipboard! Send it to your mobile/PC device and import it.");
+            }).catch(() => {
+                // Fallback dla niektórych telefonów
+                alert("Save Code:\n\n" + encodedCode);
+            });
+        }
+
+        function handleImportCode() {
+            let code = document.getElementById('import-code-area').value.trim();
+            if(!code) return;
+
+            try {
+                let decodedString = decodeURIComponent(escape(atob(code)));
+                let parsed = JSON.parse(decodedString);
+                
+                if(parsed.pData && parsed.pData.username) {
+                    let allUsers = JSON.parse(localStorage.getItem('cc_local_db') || "{}");
+                    let cleanNick = parsed.pData.username.toLowerCase();
+                    
+                    // Zapisujemy w pamięci nowego urządzenia
+                    allUsers[cleanNick] = { password: parsed.pass, saveData: parsed.pData };
+                    localStorage.setItem('cc_local_db', JSON.stringify(allUsers));
+                    
+                    player = parsed.pData;
+                    currentUser = cleanNick;
+                    
+                    alert("Save imported successfully!");
+                    initGame();
+                }
+            } catch(e) {
+                alert("Invalid Save Code!");
+            }
+        }
+
+        function saveData() {
+            if(!currentUser) return;
+            let allUsers = JSON.parse(localStorage.getItem('cc_local_db') || "{}");
+            if(allUsers[currentUser]) {
+                allUsers[currentUser].saveData = player;
+                localStorage.setItem('cc_local_db', JSON.stringify(allUsers));
+            }
+        }
+
+        function logout() { saveData(); location.reload(); }
+
+        function initGame() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'grid';
+            document.getElementById('display-username').innerText = player.username;
+            
+            updateUI();
+            updateInventoryUI();
+            
+            autoClickInterval = setInterval(() => {
+                if(player.hasAutoClicker && player.autoClickerOn) clickCash();
+            }, 600);
+        }
+
+        function getClickMultiplier() {
+            let mult = 1.0;
+            player.pets.forEach(p => { if(p.equipped) mult += (p.multiplier - 1); });
+            return parseFloat(mult.toFixed(1));
+        }
+
+        function clickCash() {
+            player.cash = parseFloat((player.cash + (1 * getClickMultiplier())).toFixed(1));
+            document.getElementById('cash-amount').innerText = Math.floor(player.cash);
+            saveData();
+        }
+
+        function updateUI() {
+            document.getElementById('cash-amount').innerText = Math.floor(player.cash);
+            document.getElementById('mult-amount').innerText = 'x' + getClickMultiplier();
+            document.getElementById('inv-count').innerText = player.pets.length;
+            
+            const acBtn = document.getElementById('ac-btn');
+            const acText = document.getElementById('ac-status-text');
+            if(!player.hasAutoClicker) {
+                acBtn.innerText = "Buy"; acBtn.style.background = "var(--accent)"; acText.innerText = "Cost: 💵 500";
+            } else {
+                acBtn.innerText = player.autoClickerOn ? "ON" : "OFF";
+                acBtn.style.background = player.autoClickerOn ? "var(--btn-on)" : "var(--btn-off)";
+                acText.innerText = "Toggle Auto Clicker";
+            }
+
+            const ahBtn = document.getElementById('auto-hatch-btn');
+            ahBtn.innerText = isAutoHatching ? "Auto: ON" : "Auto: OFF";
+            if(isAutoHatching) ahBtn.classList.add('active'); else ahBtn.classList.remove('active');
+
+            const adBtn = document.getElementById('auto-delete-btn');
+            adBtn.innerText = player.autoDelete ? "Auto Delete NON-SECRETS: ON" : "Auto Delete NON-SECRETS: OFF";
+            if(player.autoDelete) adBtn.classList.add('active'); else adBtn.classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`tab-${tabName}-btn`).classList.add('active');
+        }
+
+        function buyOrToggleAutoClicker() {
+            if(!player.hasAutoClicker) {
+                if(player.cash >= 500) {
+                    player.cash -= 500; player.hasAutoClicker = true; player.autoClickerOn = true; updateUI(); saveData();
+                } else { alert("Not enough cash!"); }
+            } else { player.autoClickerOn = !player.autoClickerOn; updateUI(); saveData(); }
+        }
+
+        function pickPet() {
+            let rand = Math.random(), cumulative = 0;
+            for (let pet of PET_TEMPLATES) {
+                cumulative += pet.chance;
+                if (rand <= cumulative) return { ...pet, id: Date.now() + Math.random(), equipped: false };
+            }
+            return { ...PET_TEMPLATES[0], id: Date.now() + Math.random(), equipped: false };
+        }
+
+        function hatchEgg() {
+            if(player.cash < 50) { if(!isAutoHatching) alert("Not enough cash!"); toggleAutoHatch(false); return; }
+            player.cash -= 50;
+            
+            const egg = document.getElementById('main-egg');
+            egg.classList.add('egg-hatch-anim'); setTimeout(() => egg.classList.remove('egg-hatch-anim'), 500);
+
+            let pet = pickPet();
+            if(player.autoDelete && !pet.isSecret) { pet = null; }
+
+            if(pet) {
+                if(player.pets.length >= 50) { if(!isAutoHatching) alert("Inventory Full!"); toggleAutoHatch(false); }
+                else {
+                    player.pets.push(pet);
+                    const alertBox = document.getElementById('hatch-alert');
+                    document.getElementById('alert-icon').innerText = pet.icon;
+                    document.getElementById('alert-text').innerText = `You hatched a ${pet.name}! ${pet.isSecret ? '(SECRET!)' : ''}`;
+                    alertBox.style.borderColor = pet.isSecret ? "var(--secret-color)" : "#eab308";
+                    alertBox.style.display = 'flex'; setTimeout(() => { alertBox.style.display = 'none'; }, 1200);
+                }
+            }
+            player.pets.sort((a, b) => b.multiplier - a.multiplier);
+            updateUI(); updateInventoryUI(); saveData();
+        }
+
+        function toggleAutoHatch(forceState = null) {
+            if(forceState === false || isAutoHatching) {
+                isAutoHatching = false; clearInterval(autoHatchInterval);
+                document.getElementById('main-egg').classList.remove('egg-bounce');
+            } else {
+                isAutoHatching = true; document.getElementById('main-egg').classList.add('egg-bounce');
+                hatchEgg(); autoHatchInterval = setInterval(hatchEgg, 1600);
+            }
+            updateUI();
+        }
+
+        function toggleAutoDelete() { player.autoDelete = !player.autoDelete; updateUI(); saveData(); }
+
+        function updateInventoryUI() {
+            const container = document.getElementById('pet-grid-container'); container.innerHTML = "";
+            let eq = 0;
+            player.pets.forEach(pet => {
+                if(pet.equipped) eq++;
+                let card = document.createElement('div');
+                card.className = `pet-card ${pet.equipped ? 'equipped' : ''} ${pet.isSecret ? 'secret' : ''}`;
+                card.onclick = () => {
+                    selectedPetId = pet.id;
+                    document.getElementById('pet-actions-bar').style.display = 'flex';
+                    document.getElementById('selected-pet-name').innerText = pet.name;
+                    document.getElementById('equip-btn').innerText = pet.equipped ? "Unequip" : "Equip";
+                };
+                card.innerHTML = `${pet.isSecret ? '<span class="secret-tag">SECRET</span>' : ''}<div class="pet-icon">${pet.icon}</div><div class="pet-name">${pet.name}</div><div class="pet-mult">x${pet.multiplier}</div>`;
+                container.appendChild(card);
+            });
+            document.getElementById('equip-count').innerText = eq;
+            document.getElementById('inv-count').innerText = player.pets.length;
+        }
+
+        function equipSelected() {
+            let pet = player.pets.find(p => p.id === selectedPetId);
+            if(!pet) return;
+            if(pet.equipped) pet.equipped = false;
+            else {
+                if(player.pets.filter(p => p.equipped).length >= 3) { alert("Max 3 pets!"); return; }
+                pet.equipped = true;
+            }
+            document.getElementById('pet-actions-bar').style.display = 'none';
+            updateUI(); updateInventoryUI(); saveData();
+        }
+
+        function deleteSelected() {
+            player.pets = player.pets.filter(p => p.id !== selectedPetId);
+            document.getElementById('pet-actions-bar').style.display = 'none';
+            updateUI(); updateInventoryUI(); saveData();
+        }
+    </script>
+</body>
+</html>
